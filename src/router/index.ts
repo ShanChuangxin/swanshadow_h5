@@ -16,14 +16,17 @@ import Agenda from '../views/Agenda/index.vue'  // 日程安排
 import Guide from '../views/Guide/index.vue'  // 日程安排
 import Service from '../views/Service/index.vue'  // 日程安排
 
+// 鹅影
+import Hall from '../views/Hall/index.vue'  // 发单大厅
+
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
-      name: 'register',
-      component: Register
+      name: '',
+      component: Home
     },
 
     { // 邀请码验证页面
@@ -95,6 +98,13 @@ const router = createRouter({
       path: '/service',
       name: 'service',
       component: Service
+    },
+
+    // 鹅影
+    { // 发单大厅
+      path: '/hall',
+      name: 'hall',
+      component: Hall
     },
   ]
 })

@@ -72,7 +72,7 @@ onMounted(async () => {
         }
     } else {
         // Toast("请重新填写信息");
-        router.replace('/register');
+        // router.replace('/register');
     }
 })
 
@@ -96,6 +96,7 @@ function clickMenuBtn( menuNum:number) {
     }
     // 2. 跳转
     console.log("跳转到：" + menuNum.toString());
+    return;
     switch (menuNum) {
         case 1: 
             router.replace('/preview'); 
@@ -218,6 +219,57 @@ function debugLogout() {
     }, 2000)
 }
 
+const menuList = [
+    {
+        id: 0,     
+        icon: "https://www.1024.art/projects/static/swanshadow_h5/images/menu/icon_annunciate-list.png",
+        cn: "通告大厅",
+        en: "Annunciate List",
+    },
+    {
+        id: 1,
+        icon: "https://www.1024.art/projects/static/swanshadow_h5/images/menu/icon_profile.png",
+        cn: "个人信息",
+        en: "My Profile",
+    },
+    {
+        id: 2,
+        icon: "https://www.1024.art/projects/static/swanshadow_h5/images/menu/icon_publish.png",
+        cn: "通告发布",
+        en: "Publish",
+    },
+    {
+        id: 3,
+        icon: "https://www.1024.art/projects/static/swanshadow_h5/images/menu/icon_publish-list.png",
+        cn: "我的发布",
+        en: "Publish List",
+    },
+    {
+        id: 4,
+        icon: "https://www.1024.art/projects/static/swanshadow_h5/images/menu/icon_apply-list.png",
+        cn: "我的报名",
+        en: "Apply List",
+    },
+    {
+        id: 5,
+        icon: "https://www.1024.art/projects/static/swanshadow_h5/images/menu/icon_complain.png",
+        cn: "投诉建议",
+        en: "Complain",
+    },
+    {
+        id: 6,
+        icon: "https://www.1024.art/projects/static/swanshadow_h5/images/menu/icon_gzh.png",
+        cn: "公众号",
+        en: "Public Platform",
+    },
+    {
+        id: 7,
+        icon: "https://www.1024.art/projects/static/swanshadow_h5/images/menu/icon_mp.png",
+        cn: "小程序",
+        en: "Mini-program",
+    },
+]
+
 
 </script>
 
@@ -233,7 +285,14 @@ function debugLogout() {
         
         <!-- 菜单列表 -->
         <div class="menu-list-container">
-            <div class="menu-item" @click="clickMenuBtn(1)">
+            <div class="menu-item" v-for="menu in menuList" :key="menu.id" @click="clickMenuBtn(menu.id)">
+                <img :src="menu.icon" alt="">
+                <div class="text-area">
+                    <div class="cn-text">{{ menu.cn }}</div>
+                    <div class="en-text">{{ menu.en }}</div>
+                </div>
+            </div>
+            <!-- <div class="menu-item" @click="clickMenuBtn(1)">
                 <img src="https://www.1024.art/projects/static/vale2026rsvp/images/home/profile.png" alt="">
             </div>
             <div class="menu-item" @click="clickMenuBtn(2)">
@@ -257,7 +316,7 @@ function debugLogout() {
             <div class="menu-item" @click="clickMenuBtn(7)">
                 <img v-if="isClose" src="https://www.1024.art/projects/static/vale2026rsvp/images/home/close-gallery.png" alt="">
                 <img v-else src="https://www.1024.art/projects/static/vale2026rsvp/images/home/gallery.png" alt="">
-            </div>
+            </div> -->
         </div>
 
         <!-- 隐私条款 -->
@@ -279,6 +338,8 @@ function debugLogout() {
                 </div>
             </div>
         </div>
+
+        <!-- TabBar -->
 
         <!-- 更新弹窗 -->
         <div v-if="isPopWindow" class="pop-window-container" @click="closePopWindow">
@@ -373,7 +434,7 @@ function debugLogout() {
         margin-left: 50%;
         transform: translateX(-50%);
         // background-color: pink;
-        width: 92%;
+        width: 90%;
         // height: 100vh;
         display: flex;
         flex-wrap: wrap;
@@ -381,12 +442,36 @@ function debugLogout() {
         align-items:flex-start;
         .menu-item {
             margin-top: .14rem;
-            width: 48.5%;
-            // height: 1.5rem;
-            // background-color: skyblue;
+            // width: 48.5%;
+            width: 2.2rem;
+            height: 1.12rem;
+            border: solid .02rem rgb(236, 236, 236);
+            border-radius: .3rem;
+            background-color: rgb(255, 255, 255);
+            display: flex;
+            justify-content: center;
+            align-items: center;
             img {
-                width: 100%;
+                width: .6666rem;
+                height: .6666rem;
+                // background-color: pink;
                 display: block;
+            }
+            .text-area {
+                margin-left: .1rem;
+                width: 1.3333rem;
+                height: .6666rem;
+                // background-color: skyblue;
+                .cn-text {
+                    color: black;
+                    font-size: .24rem;
+                    font-weight: 600;
+                }
+                .en-text {
+                    color: rgb(178, 178, 178);
+                    font-size: .18rem;
+                    font-weight: 500;
+                }
             }
         }
     }
