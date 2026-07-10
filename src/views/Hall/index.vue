@@ -1,9 +1,9 @@
-<!-- 工作人员备用扫码打卡 -->
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
-import { Toast } from 'vant'
+import { Toast, PullRefresh, List } from 'vant'
 import { useRouter } from 'vue-router'
-
+import { getAnnunciateListAPI } from '@/apis/user';
+import { AnnunciateType } from '@/types/user';
 
 // 监测手机宽高比进行提醒
 onMounted(() => {
@@ -15,47 +15,98 @@ onMounted(() => {
   }
 });
 
-// 用户信息
-const user = ref({
-  // 个人信息
-  name: 'David Wang',
-  gender: '男 / Male',
-  company_name: '淡水河谷中国',
-  department: '技术服务部',
-  job_title: '高级工程师',
-  email: 'david@example.com',
-  // 行程信息-抵达
-  arrival_date: '2026/05/13',
-  arrival_transport: '航班/Flight',
-  pickup_required: '是/Yes',
-  transport_number: 'MU1234',
-  arrival_hour: '12',
-  arrival_min: '30',
-  // 行程信息-返程
-  departure_date: '2026/05/15',
-  departure_transport: '大理站 / Dali Railway Station',
-  dropoff_required: '是/Yes',
-  departure_hour: '14',
-  departure_min: '00',
-  // 酒店信息
-  checkin_date: '2026/05/13',
-  checkout_date: '2026/05/15',
-  // 活动行程安排
-  attend_welcome_dinner: '是 / Yes',
-  attend_gala_dinner: '否 / No',
-  cloth_size: 'M(50-60kg)',
-  remarks: 'xxx'
-})
-
-
 // 页面跳转
 const router = useRouter();
 // 返回主页
 function backHome() {
   router.replace('/home')
-  
   console.log('返回主页');
 }
+
+// 列表滚动
+const listRef = ref();
+
+function clickAnnunciate(annunciate_id: number) {
+  console.log("当前的annunciate_id为:", annunciate_id);
+}
+
+
+// 请求的通告列表
+const annunciateList = ref<any[]>([]);
+// 分页参数
+const page = ref(1);  // 当前请求的列表的页面
+const pageSize = 6;  // 每次请求页面中，通告的数量
+const loading = ref(false); // 是否正在请求
+const finished = ref(false);  // 数据是否请求完
+const refreshing = ref(false);
+// 请求通告列表函数
+async function getAnnunciateList(refresh=false) {
+  if (loading.value) return;  // 防止多次请求
+  loading.value = true;
+  try {
+    const res = await getAnnunciateListAPI({page: page.value, pageSize});
+    console.log("拉取通告列表的结果：", res);
+    if (res.data.errcode == 0) {
+      const list = res.data.data?.annunciate_list ?? [];
+      console.log(list);
+      if (refresh) {  // 下拉刷新，覆盖列表
+        annunciateList.value = list;
+      } else {  // 上滑加载，拼接列表
+        // 简单合并
+        // annunciateList.value.push(...list);  
+        // 去重合并
+        const idSet = new Set(annunciateList.value.map(item=>item.id));
+        const newList = list.filter(item => !idSet.has(item.id));
+        if (newList.length > 0) {
+          annunciateList.value.push(...newList);
+        }
+        console.log("合并后的列表为：", annunciateList.value);
+      }
+      // 判断是否还有下一页
+      finished.value = list.length < pageSize;
+      
+    } else {
+      console.log("请求失败");
+      loading.value = false;
+    } 
+  } finally {
+    loading.value = false;
+  }
+  
+}
+// 下拉刷新
+async function onRefresh() {
+  Toast("下拉刷新");
+  page.value = 1;
+  finished.value = false;
+  console.log("下拉刷新");
+  await getAnnunciateList(true);
+  refreshing.value = false;
+}
+// 上滑加载更多
+async function loadMore() {
+  console.log("上滑加载更多");
+  Toast("上滑加载更多");
+  console.log(loading.value);
+  console.log(finished.value);
+  // loading.value = false;
+  if(loading.value || finished.value) {
+    return;
+  }
+  page.value++;
+  try {
+    await getAnnunciateList(false);
+  } catch {
+    page.value--;
+  }
+  
+}
+// 首次进入页面，需要加载第一页
+onMounted(async () => {
+  page.value = 1;
+  console.log("刚进入页面，加载第1页通告列表");
+  await getAnnunciateList(true);
+})
 
 </script>
 
@@ -70,33 +121,42 @@ function backHome() {
     </div>
 
     <!-- 通告列表区域 -->
-    <div class="annunciate-container">
-      <div class="annunciate">
-        <div class="annunciate-head">
-          <div class="annunciate-title">进博会礼仪招募</div>
-          <div class="annunciate-status">进行中</div>
-        </div>
-        <div class="annunciate-body">
-          <div class="annunciate-content">
-            急需10名礼仪小姐，要求身高165cm以上，不能太胖，有会展经验者优先.
-            急需10名礼仪小姐，要求身高165cm以上，不能太胖，有会展经验者优先.
-          </div>
-          <div class="author-container">
-            <div class="annunciate-author">
-              <div class="avatar-area">
-                <img src="https://www.1024.art/projects/static/swanshadow_h5/mock/avatar.png" alt="">
+    <div class="annunciate-container" ref="listRef">
+
+      <PullRefresh v-model="refreshing" @refresh="onRefresh">
+        <List
+          :finished="finished"
+          :immediate-check="false" 
+          finished-text="- 我是有底线的 -"
+          @load="loadMore"
+        >
+          <div class="annunciate-item" v-for="annunciate in annunciateList" :key="annunciate.id" @click="clickAnnunciate(annunciate.id)">
+            <div class="annunciate-head">
+              <div class="annunciate-title">{{ annunciate.annunciate_title }}</div>
+              <div class="annunciate-status">{{ annunciate.annunciate_status }}</div>
+            </div>
+            <div class="annunciate-body">
+              <div class="annunciate-content">
+                {{ annunciate.annunciate_content }}
               </div>
-              <div class="author-name">此无他</div>
-              <div class="auth-tag">已认证</div>
-            </div>
-            <div class="uv-container">
-              <div class="uv-icon"></div>
-              <div class="uv-num">263</div>
+              <div class="author-container">
+                <div class="annunciate-author">
+                  <div class="avatar-area">
+                    <img :src="annunciate.avatar" alt="">
+                  </div>
+                  <div class="author-name">{{ annunciate.nick_name }}</div>
+                  <div class="auth-tag">{{ annunciate.author_status }}</div>
+                </div>
+                <div class="uv-container">
+                  <div class="uv-icon"></div>
+                  <div class="uv-num">{{ annunciate.uv }}</div>
+                </div>
+              </div>
             </div>
           </div>
-          
-        </div>
-      </div>
+        </List>
+      </PullRefresh>
+
     </div> 
 
   </div>
@@ -113,15 +173,15 @@ function backHome() {
     width: 100vw;
     // height: 100vh;
     max-width: 1280px;
-    // height: 100vh;
+    height: 100vh;
     // overflow: hidden;
-    // background-color: rgb(20, 240, 240);
+    background-color: rgb(240, 240, 240);
     // 顶部区域
     .head-container {
       position: absolute;
       width: 100%;
       height: 1rem;
-      background-color: pink;
+      background-color: white;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -158,13 +218,22 @@ function backHome() {
       position: absolute;
       left: 0;
       top: 1rem;
+      bottom: 0;
       padding-top: .2rem;
       width: 100%;
-      height: 90vh;
+      // height: 90vh;
+
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+
       background-color: rgb(240, 240, 240);
-      display: flex;
-      justify-content: center;
-      .annunciate {
+      // display: flex;
+      // flex-direction: column;
+      // justify-content: center;
+      // align-items: center;
+      .annunciate-item {
+        margin: 0 auto;
+        margin-bottom: .2rem;
         width: 96%;
         height: 2.2rem;
         border-radius: .2rem;

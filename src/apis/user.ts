@@ -2,7 +2,7 @@ import { httpInstance, wechatHttp } from "../utils/http"
 import type { ResponseType } from "@/types/http"
 import type { WechatJsConfig } from "@/types/wechat"
 import { AxiosResponse } from "axios";
-import type { UserInfo, RegisterResult, StampStatus, RequestDraw, ResposeDraw, ScanCheck, TodayPrizeInfo, CheckResult } from "@/types/user";
+import type { UserInfo, RegisterResult, AnnunciateType, RequestDraw, ResposeDraw, ScanCheck, TodayPrizeInfo, CheckResult } from "@/types/user";
 
 // 获取用户信息
 // export const getUserInfoAPI = (data: UserInfo) => {
@@ -62,24 +62,14 @@ export const updatePlanAPI = (data: UserInfo): Promise<AxiosResponse<ResponseTyp
 }
 
 
-
-
-
-
-
-
 // 微信jssdk配置接口
 export const wechatConfigAPI = (data: { url: string }): Promise<AxiosResponse<ResponseType<WechatJsConfig>>> => {
     return wechatHttp.post<ResponseType<WechatJsConfig>>('h5_share', data); // 添加 URL
 }
 
-
-
-
-
-
-// debug接口
-// 清除用户抽奖信息
-export const clearDrawInfoAPI = (data: UserInfo): Promise<AxiosResponse<ResponseType<UserInfo>>> => {
-    return httpInstance.post<ResponseType<UserInfo>>('clear_draw_info', data);
+// 鹅影API
+// 获取通告列表
+export const getAnnunciateListAPI = (data: { page: number, pageSize: number }): Promise<AxiosResponse<ResponseType<{ annunciate_list: AnnunciateType[] }>>> => {
+    return httpInstance.post<ResponseType<{ annunciate_list: AnnunciateType[] }>>('get_annunciate_list', data);
 }
+

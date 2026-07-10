@@ -1,53 +1,7 @@
 
 
 
-// 用户信息
-export type UserInfo = {
-    user_id?: string;
-    timestamp?: number;
-    update_time?: number;
 
-    // 需要后台显示处理的数据
-    guest_type?: string;
-    table_num?: number;
-    invite_company?: string;
-    room_type?: string;
-    // 注册页面填写的信息
-    invitation_code?: string;
-    area_code?: string;
-    mobile_number?: string;
-    verify_code?: string;
-    // 完善个人信息
-    name?: string;
-    gender?: string;
-    company_name?: string;
-    department?: string;
-    job_title?: string;
-    email?: string;
-    // 行程信息-抵达
-    arrival_date?: string;
-    arrival_transport?: string;
-    pickup_required?: string;
-    transport_number?: string;
-    arrival_hour?: number | null;
-    arrival_min?: number | null;
-    // 行程信息-返程
-    departure_date?: string;
-    departure_transport?: string;
-    dropoff_required?: string;
-    departure_hour?: number | null;
-    departure_min?: number | null;
-    // 酒店信息
-    checkin_date?: string;
-    checkout_date?: string;
-    // 活动行程安排
-    attend_welcome_dinner?: string;
-    attend_gala_dinner?: string;
-    cloth_size?: string;
-    remarks?: string;
-    // 是否签到
-    is_signin?: Boolean;
-}
 
 // 注册结果
 export type RegisterResult = {
@@ -97,4 +51,42 @@ export type CheckResult = {
     check_status?: boolean;
     check_status_msg?: string;
     check_num?: number;
+}
+
+// 鹅影数据类型
+// 用户信息
+export type UserInfo = {
+    user_id?: string;
+    timestamp?: number;
+    update_time?: number;
+
+    // 需要后台显示处理的数据
+    guest_type?: string;
+    table_num?: number;
+    invite_company?: string;
+    room_type?: string;
+    // 注册页面填写的信息
+    invitation_code?: string;
+    area_code?: string;
+    mobile_number?: string;
+    verify_code?: string;
+    // 完善个人信息
+    name?: string;
+    gender?: string;
+    company_name?: string;
+    department?: string;
+    job_title?: string;
+    email?: string;
+}
+// 通告类型
+export type AnnunciateType = {
+    id?: number;    // 顺序编号
+    annunciate_id: string;// 通告id
+    annunciate_title?: string;  // 通告标题
+    annunciate_status?: "进行中" | "已结束";    // 通告状态
+    annunciate_content?: string;    // 通告内容
+    avatar?: string;    // 头像地址
+    nick_name?: string; // 昵称
+    author_status?: "已认证" | "未认证"; // 作者的身份认证
+    uv?: number;    // 阅读数量
 }
